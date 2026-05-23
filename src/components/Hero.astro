@@ -62,9 +62,7 @@ const configs = [
 
 const generators = {
   sincos: ({ loops, twists }, n) => [Math.sin(n * loops), Math.cos(n * twists)],
-
   cossin: ({ loops, twists }, n) => [Math.cos(n * loops), Math.sin(n * twists)],
-
   radial: ({ loops, twists }, n) => [
     Math.cos(n * loops) * n,
     Math.sin(n * twists) * n
