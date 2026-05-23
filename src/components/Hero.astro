@@ -1,0 +1,139 @@
+---
+const PARTICLES = 1000;
+
+const configs = [
+  {
+    size: 3,
+    width: 20,
+    height: 20,
+    loops: -32,
+    twists: -16,
+    minHue: 300,
+    maxHue: 360,
+    template: 'sincos'
+  },
+
+  {
+    size: 3,
+    width: 30,
+    height: 30,
+    loops: 17,
+    twists: 17,
+    minHue: 180,
+    maxHue: 360,
+    template: 'sincos'
+  },
+
+  {
+    size: 3,
+    width: 50,
+    height: 50,
+    loops: 20,
+    twists: 20,
+    minHue: 180,
+    maxHue: 240,
+    scale: 1,
+    template: 'cossin'
+  },
+
+  {
+    size: 3,
+    width: 0.3,
+    height: 0.3,
+    loops: 10,
+    twists: 10,
+    minHue: 0,
+    maxHue: 360,
+    scale: 1,
+    template: 'radial'
+  },
+
+  {
+    size: 2,
+    width: 0.3,
+    height: 0.3,
+    loops: -3,
+    twists: -3,
+    minHue: 0,
+    maxHue: 360,
+    template: 'radial'
+  }
+];
+
+const generators = {
+  sincos: ({ loops, twists }, n) => [Math.sin(n * loops), Math.cos(n * twists)],
+
+  cossin: ({ loops, twists }, n) => [Math.cos(n * loops), Math.sin(n * twists)],
+
+  radial: ({ loops, twists }, n) => [
+    Math.cos(n * loops) * n,
+    Math.sin(n * twists) * n
+  ]
+};
+
+const hue = (n, min, max) =>
+  n === 0 ? min : (n * (max - min)) / PARTICLES + min;
+
+const particle = (config, n) => {
+  const [x, y] = generators[config.template](config, n);
+
+  return [
+    `${x * config.size * config.width * 0.1}vmax`,
+    `${y * config.size * config.height * 0.1}vmax`,
+    '0',
+    config.scale ? `${Math.round(Math.sin(n) * config.scale)}px` : '0',
+    `hsl(${hue(n, config.minHue, config.maxHue)}deg 100% 70%)`
+  ].join(' ');
+};
+
+const layers = configs.map(config =>
+  Array.from({ length: PARTICLES + 1 }, (_, n) => particle(config, n)).join(', ')
+);
+
+const keyframes = `
+@keyframes particles {
+  ${layers
+    .map(
+      (layer, i) => `
+        ${(100 / (layers.length - 1)) * i}% {
+          box-shadow: ${layer};
+        }
+      `
+    )
+    .join('')}
+}
+`;
+---
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: hsl(284 85% 5%);
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+  }
+</style>
+
+<style define:vars={{ duration: `${1.5 * layers.length}s` }}>
+  .particles {
+    width: 3px;
+    height: 3px;
+
+    border-radius: 999px;
+
+    will-change: box-shadow;
+
+    animation: particles var(--duration) infinite alternate ease-in-out;
+  }
+</style>
+
+<style set:html={keyframes}></style>
+
+<div class='particles'></div>
